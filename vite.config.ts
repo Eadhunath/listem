@@ -86,7 +86,8 @@ function pages(): Plugin {
    * URL, so it is only added when VITE_SITE_URL is set.
    */
   const head = (html: string, page: Page, path: string, preload: string, image: string) => {
-    const url = site && site + base + path;
+    // Trailing slash: each route is a folder with an index.html, and hosts redirect /x to /x/.
+    const url = site && site + base + (path && path + '/');
     const img = site && site + base + image;
     const tags = [
       `<meta property="og:type" content="website" />`,
@@ -121,7 +122,9 @@ function pages(): Plugin {
     configResolved(config) {
       base = config.base;
       outDir = config.build.outDir;
-      site = (config.env.VITE_SITE_URL ?? '').trim().replace(/\/+$/, '');
+      // URL() lowercases the host (CI passes the owner name as typed: "Eadhunath.github.io").
+      const raw = (config.env.VITE_SITE_URL ?? '').trim();
+      site = raw && new URL(raw).href.replace(/\/+$/, '');
     },
     transformIndexHtml: {
       order: 'pre',
@@ -162,7 +165,9 @@ function pages(): Plugin {
       }
 
       if (site) {
-        const locs = ['', ...QUIZZES.map(quizId)].map((p) => `  <url><loc>${text(site + base + p)}</loc></url>`);
+        const locs = ['', ...QUIZZES.map((q) => quizId(q) + '/')].map(
+          (p) => `  <url><loc>${text(site + base + p)}</loc></url>`,
+        );
         this.emitFile({
           type: 'asset',
           fileName: 'sitemap.xml',

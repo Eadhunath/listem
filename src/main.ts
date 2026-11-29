@@ -339,6 +339,17 @@ addEventListener('keydown', (e) => {
   } else if (e.key === 'Escape') {
     if (!e.repeat) game?.escape(); // a held key is not a triple press
   } else if (
+    game?.state === 'over' &&
+    e.key.toLowerCase() === 'c' &&
+    !e.ctrlKey &&
+    !e.metaKey &&
+    !e.altKey &&
+    (active === body || !active)
+  ) {
+    // The input is disabled after a run, so focus sits on the page and tab restarts: `c` is the
+    // keyboard way to "copy result".
+    if (!e.repeat) document.querySelector<HTMLButtonElement>('#results [data-copy]')?.click();
+  } else if (
     active !== input &&
     game?.state !== 'over' &&
     e.key.length === 1 &&

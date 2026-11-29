@@ -10,6 +10,9 @@
 //   public/favicon.svg           browser tab
 //   public/apple-touch-icon.png  iOS home screen (180px, full bleed: iOS rounds the corners)
 //   public/logo.svg              mark and name on a tile, for the README (link previews: build-og.mjs)
+//   public/icon-192.png, icon-512.png, manifest.webmanifest
+//                                Android home screen. Full bleed, so the same file is also the
+//                                maskable icon: the mark sits inside the 80% safe circle.
 
 import { writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
@@ -131,6 +134,29 @@ const files = {
   'favicon.svg': favicon,
   'logo.svg': logo,
   'apple-touch-icon.png': raster(180),
+  'icon-192.png': raster(192),
+  'icon-512.png': raster(512),
+  // Paths are relative to the manifest, so it works at / and under a sub-path (/listem/).
+  'manifest.webmanifest':
+    JSON.stringify(
+      {
+        name: 'listem',
+        short_name: 'listem',
+        description: 'A minimalist typing game: name every state, county, prefecture or country on the map.',
+        start_url: './',
+        scope: './',
+        display: 'standalone',
+        background_color: BG,
+        theme_color: BG,
+        icons: [
+          { src: 'icon-192.png', sizes: '192x192', type: 'image/png' },
+          { src: 'icon-512.png', sizes: '512x512', type: 'image/png' },
+          { src: 'icon-512.png', sizes: '512x512', type: 'image/png', purpose: 'maskable' },
+        ],
+      },
+      null,
+      2,
+    ) + '\n',
 };
 for (const [name, data] of Object.entries(files)) {
   writeFileSync(resolve(pub, name), data);

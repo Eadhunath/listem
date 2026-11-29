@@ -266,10 +266,13 @@ export function renderResults(root: HTMLElement, run: RunResult, quiz: Quiz, onR
   const copyBtn = h('button', 'res-btn', 'copy result');
   const restartBtn = h('button', 'res-btn', 'restart');
   copyBtn.type = restartBtn.type = 'button';
+  copyBtn.dataset.copy = ''; // main.ts clicks it for the `c` key
   let flash = 0;
-  copyBtn.addEventListener('click', async () => {
+  copyBtn.addEventListener('click', async (e) => {
     const ok = await copyText(shareText(run, shareUrl(location.origin, run, scoped)));
-    copyBtn.focus();
+    // A real click keeps focus on the button; the `c` key (detail 0) leaves it on the page so the
+    // next tab still restarts.
+    if (e.detail) copyBtn.focus();
     copyBtn.textContent = ok ? 'copied' : 'copy failed';
     clearTimeout(flash);
     flash = window.setTimeout(() => (copyBtn.textContent = 'copy result'), 1500);
@@ -277,8 +280,8 @@ export function renderResults(root: HTMLElement, run: RunResult, quiz: Quiz, onR
   restartBtn.addEventListener('click', onRestart);
   const actions = h('div', 'res-actions');
   actions.append(copyBtn, restartBtn);
-  const hint = h('p', 'res-hint', ' to restart');
-  hint.prepend(h('kbd', 'res-key', 'tab'));
+  const hint = h('p', 'res-hint');
+  hint.append(h('kbd', 'res-key', 'tab'), ' to restart · ', h('kbd', 'res-key', 'c'), ' to copy');
   const foot = h('div', 'res-foot');
   foot.append(actions, hint);
 
