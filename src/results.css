@@ -1,0 +1,259 @@
+.res {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-5);
+  width: 100%;
+  padding-block: var(--sp-5);
+  font-family: var(--font);
+  color: var(--text);
+  font-variant-numeric: tabular-nums;
+  animation: res-in var(--slow) var(--ease);
+}
+.res > :empty {
+  display: none;
+}
+.res p,
+.res ol,
+.res ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+@keyframes res-in {
+  from {
+    opacity: 0;
+    transform: translateY(var(--sp-1));
+  }
+}
+
+.res-label {
+  color: var(--sub);
+  font-size: var(--fs-sm);
+}
+
+/* 1. headline */
+.res-head {
+  display: grid;
+  gap: var(--sp-3);
+  text-align: center;
+}
+.res-stats {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--sp-3) var(--sp-5);
+}
+.res-stat .res-value {
+  color: var(--accent);
+  font-size: var(--fs-xl);
+  line-height: 1.2;
+}
+.res-dim {
+  color: var(--sub);
+}
+.res-meta {
+  color: var(--sub);
+  font-size: var(--fs-sm);
+}
+.res-done {
+  color: var(--accent);
+}
+.res-quit,
+.res-miss,
+.res-missed {
+  color: var(--miss);
+}
+
+/* 2. pace graph */
+.res-pace {
+  display: grid;
+  gap: var(--sp-2);
+}
+.res-graph {
+  padding: var(--sp-2) 0 var(--sp-4) 3ch;
+  color: var(--sub);
+  font-size: var(--fs-xs);
+}
+.res-plot {
+  position: relative;
+  height: 10rem;
+  touch-action: pan-y;
+  cursor: crosshair;
+}
+.res-plot svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+.res-grid,
+.res-line {
+  fill: none;
+  vector-effect: non-scaling-stroke;
+}
+.res-grid {
+  stroke: var(--faint);
+  stroke-width: 1;
+}
+.res-line {
+  stroke: var(--accent);
+  stroke-width: 2;
+  stroke-linejoin: round;
+}
+.res-ax {
+  position: absolute;
+  white-space: nowrap;
+}
+.res-y {
+  right: 100%;
+  padding-right: var(--sp-2);
+  transform: translateY(-50%);
+}
+.res-x {
+  top: 100%;
+  padding-top: var(--sp-1);
+}
+.res-dot {
+  position: absolute;
+  width: var(--sp-3);
+  height: var(--sp-3);
+  margin: calc(var(--sp-3) / -2);
+  border: 2px solid var(--accent);
+  border-radius: 50%;
+  pointer-events: none;
+}
+.res-readout {
+  min-height: 1.5em;
+  color: var(--sub);
+  font-size: var(--fs-sm);
+  text-align: center;
+}
+
+/* 3. gap stats */
+.res-extra {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--sp-3) var(--sp-5);
+  text-align: center;
+}
+
+/* 4. typos let through */
+.res-typos {
+  display: grid;
+  gap: var(--sp-2);
+  justify-items: center;
+  text-align: center;
+  font-size: var(--fs-sm);
+}
+.res-typos ul {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--sp-1) var(--sp-4);
+  max-width: 100%;
+}
+.res-typos li {
+  max-width: 100%;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.res-typed {
+  color: var(--miss);
+}
+.res-arrow {
+  color: var(--sub);
+}
+
+/* 5. order + missed.
+   Every entry is one line: columns are at least as wide as the list's longest name (--res-w,
+   set from JS, capped), so names fit; when the container is narrower than one column, the
+   single column shrinks and the name ellipsizes (full name in the li's title). */
+.res-lists {
+  display: grid;
+  gap: var(--sp-2);
+}
+.res-cols {
+  column-width: var(--res-w, 20ch);
+  column-gap: var(--sp-4);
+  font-size: var(--fs-sm);
+  line-height: 1.7;
+  counter-reset: res-n;
+}
+ol.res-cols {
+  /* number 2ch + gap 1ch + name + gap 1ch + time 5ch */
+  column-width: calc(var(--res-w, 20ch) + 9ch);
+}
+.res-cols + .res-label {
+  margin-top: var(--sp-4);
+}
+.res-cols li {
+  display: flex;
+  gap: 1ch;
+  white-space: nowrap;
+  break-inside: avoid;
+}
+ol.res-cols li::before {
+  flex: none;
+  counter-increment: res-n;
+  content: counter(res-n);
+  min-width: 2ch;
+  color: var(--sub);
+  text-align: right;
+}
+.res-name {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.res-typo {
+  text-decoration: underline dotted var(--sub);
+  text-underline-offset: 0.2em;
+}
+.res-t {
+  flex: none;
+  margin-left: auto;
+  color: var(--sub);
+}
+
+/* 6. actions */
+.res-foot {
+  display: grid;
+  justify-items: center;
+  gap: var(--sp-2);
+}
+.res-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--sp-4);
+}
+.res-btn {
+  min-width: 11ch;
+  padding: var(--sp-1) var(--sp-2);
+  border: 0;
+  border-radius: var(--radius);
+  background: none;
+  color: var(--sub);
+  font: inherit;
+  cursor: pointer;
+  transition: color var(--fast) var(--ease);
+}
+.res-btn:hover,
+.res-btn:focus-visible {
+  color: var(--text);
+}
+.res-btn:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+.res-hint {
+  color: var(--sub);
+  font-size: var(--fs-xs);
+}
+.res-key {
+  margin-left: 0;
+}

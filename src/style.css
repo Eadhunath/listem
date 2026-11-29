@@ -1,0 +1,575 @@
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+  background: var(--bg);
+}
+
+/* No pull-to-refresh (Chrome on Android): an accidental swipe down would reload mid-run.
+   Ordinary scrolling (the results) is unaffected. */
+html,
+body {
+  overscroll-behavior-y: contain;
+}
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font: var(--fs-md) / 1.5 var(--font);
+  -webkit-tap-highlight-color: transparent;
+}
+
+button {
+  font: inherit;
+  color: inherit;
+  background: none;
+  border: 0;
+  padding: 0;
+  cursor: pointer;
+}
+
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+  border-radius: var(--radius);
+}
+
+.sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* ---- layout: one centred column. Before the run ends it is pinned to the visual
+   viewport (--vvh/--vvt are set from JS), so the map flexes and the input sits just
+   above the on-screen keyboard. Afterwards the page scrolls normally to the results. */
+
+.app {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-3);
+  width: 100%;
+  max-width: var(--content-w);
+  min-height: var(--vvh, 100dvh);
+  margin: 0 auto;
+  padding: max(var(--sp-3), env(safe-area-inset-top)) max(var(--sp-3), env(safe-area-inset-right))
+    max(var(--sp-3), env(safe-area-inset-bottom)) max(var(--sp-3), env(safe-area-inset-left));
+}
+
+body:not([data-state='over']) {
+  overflow: hidden;
+}
+
+body:not([data-state='over']) .app {
+  position: fixed;
+  top: var(--vvt, 0px);
+  left: 0;
+  right: 0;
+  height: var(--vvh, 100dvh);
+}
+
+.play {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-3);
+}
+
+/* ---- quiet chrome; fades while typing (monkeytype-style focus). Mouse devices only: the
+   mouse brings it back, and on touch a tap's synthetic mousemove would make it flicker. */
+
+@media (hover: hover) {
+  .fade {
+    transition: opacity var(--slow) var(--ease);
+  }
+
+  body.focus .fade {
+    opacity: 0.06;
+  }
+
+  body.focus .fade:focus-within {
+    opacity: 1;
+  }
+}
+
+/* On-screen keyboard up (body.kb, set from the visual viewport in main.ts): keep only the status
+   line, the map and the input, so the map has real height above the keyboard. The chrome is
+   back as soon as the keyboard closes, and always once the run is over (the results need it). */
+body.kb:not([data-state='over']) :is(.top, .settings, .foot) {
+  display: none;
+}
+
+.ctl {
+  padding: var(--sp-2) var(--sp-1);
+  color: var(--sub);
+  transition: color var(--fast) var(--ease);
+}
+
+.ctl:hover,
+.ctl:focus-visible {
+  color: var(--text);
+}
+
+.top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.mark {
+  margin: 0;
+  font-size: var(--fs-lg);
+  font-weight: normal;
+  letter-spacing: -0.04em;
+}
+
+.mark svg {
+  width: 1em;
+  height: 1em;
+  margin-right: var(--sp-2);
+  vertical-align: -0.14em;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 3;
+  stroke-linecap: round;
+}
+
+/* The apostrophe of "list 'em" is the accent: in the name, and as the mark's bullets, which
+   with the bottom bar make an L inside the E. */
+.mark span {
+  color: var(--accent);
+}
+
+.mark .l {
+  stroke: var(--accent);
+}
+
+.top .ctl {
+  font-size: var(--fs-sm);
+}
+
+/* Theme toggle: a moon in dark, a sun in light, drawn in the control's own colour. */
+#theme {
+  display: flex;
+  padding: var(--sp-2);
+}
+
+#theme svg {
+  width: 1.25rem;
+  height: 1.25rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.75;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+#theme .sun,
+[data-theme='light'] #theme .moon {
+  display: none;
+}
+
+[data-theme='light'] #theme .sun {
+  display: block;
+}
+
+.settings {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0 var(--sp-5);
+  font-size: var(--fs-sm);
+}
+
+.settings > div {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0 var(--sp-2);
+}
+
+.settings [aria-pressed='true'] {
+  color: var(--accent);
+}
+
+.ctl:disabled {
+  opacity: 0.4;
+  pointer-events: none;
+}
+
+/* ---- status line */
+
+.status {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--sp-2) var(--sp-3);
+  font-variant-numeric: tabular-nums;
+}
+
+/* 320px running with "10:00": 72 + 48 + 2 × 67 = 254px of items; 16px gaps would make it 318 of 288. */
+@media (max-width: 22.5rem) {
+  .status {
+    column-gap: var(--sp-2);
+  }
+}
+
+.timer {
+  font-size: clamp(var(--fs-lg), 7vw, var(--fs-xl));
+  line-height: 1.1;
+  color: var(--sub);
+}
+
+.count {
+  font-size: clamp(var(--fs-md), 4vw, var(--fs-lg));
+  color: var(--sub);
+}
+
+[data-state='running'] .timer,
+[data-state='running'] .count {
+  color: var(--accent);
+}
+
+.peek {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-align: center;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.status .ctl {
+  font-size: var(--fs-sm);
+}
+
+body:not([data-state='running']) #giveup {
+  display: none;
+}
+
+/* ---- stage: the flexible part of the column */
+
+.stage {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+}
+
+[data-state='over'] .stage {
+  flex: none;
+  height: min(74svh, 56rem);
+}
+
+[data-state='over'] .stage.hard {
+  height: auto;
+}
+
+.map {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.map.done {
+  pointer-events: auto;
+}
+
+.outline {
+  fill: var(--faint);
+  pointer-events: none;
+}
+
+.r {
+  fill: var(--faint);
+  stroke: var(--bg);
+  stroke-width: 1;
+  stroke-linejoin: round;
+  vector-effect: non-scaling-stroke;
+}
+
+.dot {
+  fill: var(--sub);
+}
+
+.off {
+  fill-opacity: 0.4;
+}
+
+.r.on {
+  fill: var(--accent);
+  animation: flash var(--slow) var(--ease);
+}
+
+.r.miss {
+  fill: var(--miss);
+}
+
+.medium .r:not(.on):not(.miss) {
+  visibility: hidden;
+}
+
+.done .r:hover {
+  fill-opacity: 0.7;
+}
+
+@keyframes flash {
+  from {
+    fill: var(--text);
+  }
+}
+
+/* Name labels (settings toggle): a label shows once its region is named, and for every
+   region still on the map when the run ends, so it never gives an answer away. */
+.lbl,
+.ldr {
+  display: none;
+  pointer-events: none;
+}
+
+.labels .on:is(.lbl, .ldr),
+.labels .done :is(.lbl, .ldr) {
+  display: inline;
+}
+
+.labels .medium :is(.lbl, .ldr):not(.on):not(.miss) {
+  display: none;
+}
+
+/* Layout is fixed at build time (0.6em glyphs, 1.15em lines): no letter-spacing or bold here.
+   Names may spill past their border, so each has a halo in its own region's fill. */
+.lbl {
+  font-family: var(--font);
+  font-weight: normal;
+  text-anchor: middle;
+  dominant-baseline: central;
+  fill: var(--text);
+  stroke: var(--faint);
+  stroke-width: 0.28em;
+  stroke-linejoin: round;
+  paint-order: stroke;
+}
+
+.lbl tspan {
+  dominant-baseline: central;
+}
+
+.lbl.on {
+  fill: var(--on-accent);
+  stroke: var(--accent);
+}
+
+.lbl.miss {
+  fill: var(--on-miss);
+  stroke: var(--miss);
+}
+
+/* Call-outs sit on the page background. */
+.map text.lbl.out {
+  fill: var(--text);
+  stroke: var(--bg);
+}
+
+/* A leader belongs to its label, not its region: same colour as the call-out text, whatever the state. */
+.ldr {
+  stroke: var(--text);
+  stroke-width: 1.25;
+  stroke-linecap: round;
+  vector-effect: non-scaling-stroke;
+}
+
+.stage.hard {
+  overflow-y: auto;
+}
+
+/* Hard mode: one row per initial, a letter cell and a names cell. The block is as wide as its
+   longest row and centred, so the letters form one left edge. */
+.list {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-content: start;
+  gap: var(--sp-1) 2ch;
+  width: fit-content;
+  max-width: 100%;
+  margin: 0 auto;
+  font-size: clamp(var(--fs-md), 3vw, var(--fs-lg));
+}
+
+.list .ltr {
+  color: var(--sub);
+}
+
+.list ul {
+  display: flex;
+  flex-wrap: wrap;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* The dot trails its name, so a wrapped row never starts a line with one. */
+.list li:not(:last-child)::after {
+  content: '·';
+  margin: 0 1ch;
+  color: var(--sub);
+}
+
+.list .new {
+  color: var(--accent);
+}
+
+.list .miss {
+  color: var(--miss);
+}
+
+/* ---- input: large text over an underline, no box */
+
+#input {
+  display: block;
+  width: 100%;
+  padding: var(--sp-2) 0;
+  border: 0;
+  border-bottom: 2px solid var(--faint);
+  border-radius: 0;
+  outline: none;
+  background: transparent;
+  color: var(--text);
+  caret-color: var(--accent);
+  font: inherit;
+  font-size: clamp(var(--fs-md), 5vw, var(--fs-lg)); /* never below 16px: avoids iOS zoom */
+  text-align: center;
+  appearance: none;
+  transition:
+    border-color var(--fast) var(--ease),
+    color var(--fast) var(--ease);
+}
+
+#input:focus {
+  border-bottom-color: var(--accent);
+}
+
+#input::placeholder {
+  color: var(--sub);
+  opacity: 1;
+}
+
+/* Transient notes ("Kerala already named") must be read: body colour, not --sub. */
+#input.note::placeholder {
+  color: var(--text);
+}
+
+#input.dupe {
+  color: var(--sub);
+}
+
+/* "No match": the underline stays red until the text changes, so the cue survives reduced motion. */
+#input.shake {
+  border-bottom-color: var(--miss);
+  animation: shake var(--slow) var(--ease);
+}
+
+@keyframes shake {
+  20%,
+  60% {
+    transform: translateX(-0.4em);
+  }
+  40%,
+  80% {
+    transform: translateX(0.4em);
+  }
+}
+
+/* Enter hint: overlays the gap under the underline, so showing it never moves anything. */
+.entry {
+  position: relative;
+}
+
+.enter {
+  position: absolute;
+  top: 100%;
+  right: 0;
+  margin-top: var(--sp-1);
+  font-size: var(--fs-xs);
+  line-height: 1;
+  color: var(--sub);
+  white-space: nowrap;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity var(--fast) var(--ease);
+}
+
+.enter.on {
+  opacity: 1;
+}
+
+[data-state='over'] .entry {
+  display: none;
+}
+
+/* ---- footer hints: keyboard only */
+
+.foot {
+  font-size: var(--fs-xs);
+  color: var(--sub);
+  text-align: center;
+}
+
+.foot p {
+  margin: 0 0 var(--sp-1);
+}
+
+.foot a {
+  color: inherit;
+}
+
+.foot a:hover {
+  color: var(--text);
+}
+
+/* Credits break only between entries (at the " · " separators), never inside one. */
+.credit span {
+  white-space: nowrap;
+}
+
+/* Keycaps: a raised chip with a heavier bottom edge, so tab / esc read as keys, not words. */
+kbd {
+  display: inline-block;
+  font: inherit;
+  line-height: 1;
+  padding: 0.2em 0.45em 0.15em;
+  margin: 0 0.15em;
+  color: var(--text);
+  background: var(--bg-raised);
+  border: 1px solid var(--faint);
+  border-bottom-width: 2px;
+  border-radius: 0.3em;
+  vertical-align: 0.05em;
+}
+
+.nojs {
+  margin: auto;
+  color: var(--text);
+  text-align: center;
+}
+
+@media (hover: none) {
+  .hints {
+    display: none;
+  }
+}

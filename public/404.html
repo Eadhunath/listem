@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>listem · not found</title>
+    <meta name="robots" content="noindex" />
+    <meta name="theme-color" content="#323437" media="(prefers-color-scheme: dark)" />
+    <meta name="theme-color" content="#fffbfe" media="(prefers-color-scheme: light)" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <style>
+      /* Standalone: colours copied from src/tokens.css (serika dark / lilac mist). */
+      :root {
+        color-scheme: dark light;
+        --bg: #323437;
+        --text: #d1d0c5;
+        --sub: #646669;
+        --accent: #e2b714;
+      }
+      @media (prefers-color-scheme: light) {
+        :root {
+          --bg: #fffbfe;
+          --text: #5c2954;
+          --sub: #e094c2;
+          --accent: #b94189;
+        }
+      }
+      html,
+      body {
+        margin: 0;
+        background: var(--bg);
+      }
+      body {
+        display: grid;
+        place-content: center;
+        gap: 1rem;
+        min-height: 100dvh;
+        padding: 1rem;
+        box-sizing: border-box;
+        color: var(--text);
+        font: 1rem / 1.5 ui-monospace, 'SF Mono', 'Cascadia Mono', 'Roboto Mono', Menlo, Consolas, monospace;
+        text-align: center;
+      }
+      h1 {
+        margin: 0;
+        font-size: 1.5rem;
+        font-weight: normal;
+        letter-spacing: -0.04em;
+      }
+      p {
+        margin: 0;
+        color: var(--sub);
+      }
+      a {
+        color: var(--accent);
+        text-underline-offset: 0.2em;
+      }
+      a:focus-visible {
+        outline: 2px solid var(--accent);
+        outline-offset: 2px;
+        border-radius: 0.5rem;
+      }
+    </style>
+  </head>
+  <body>
+    <h1>listem</h1>
+    <p>404 · nothing to name here</p>
+    <p><a href="/">back to the game</a></p>
+  </body>
+</html>

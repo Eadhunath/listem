@@ -1,0 +1,54 @@
+/* Design tokens. All colours, type and spacing come from here. */
+:root {
+  color-scheme: dark;
+  /* Palette: monkeytype's "serika dark" */
+  --bg: #323437;
+  --bg-raised: #2c2e31;
+  --text: #d1d0c5;
+  --sub: #646669; /* secondary text, idle UI, map outlines */
+  --faint: #45474b; /* unfilled map land, hairlines */
+  --accent: #e2b714; /* named regions, active setting, caret */
+  --miss: #ca4754; /* missed regions, errors */
+  --on-accent: #323437; /* text drawn on an accent fill */
+  --on-miss: #d1d0c5; /* text drawn on a miss fill */
+
+  --font: ui-monospace, 'SF Mono', 'Cascadia Mono', 'Roboto Mono', Menlo, Consolas, monospace;
+  --fs-xs: 0.75rem;
+  --fs-sm: 0.875rem;
+  --fs-md: 1rem;
+  --fs-lg: 1.5rem;
+  --fs-xl: 2.25rem;
+
+  --sp-1: 0.25rem;
+  --sp-2: 0.5rem;
+  --sp-3: 1rem;
+  --sp-4: 1.5rem;
+  --sp-5: 2.5rem;
+
+  --radius: 0.5rem;
+  --content-w: 60rem;
+  --ease: cubic-bezier(0.2, 0.7, 0.2, 1);
+  --fast: 120ms;
+  --slow: 320ms;
+}
+
+:root[data-theme='light'] {
+  color-scheme: light;
+  /* Palette: monkeytype's "lilac mist" */
+  --bg: #fffbfe;
+  --bg-raised: #ecdcee;
+  --text: #5c2954;
+  --sub: #e094c2;
+  --faint: #ecdcee;
+  --accent: #b94189;
+  --miss: #ff6f69;
+  --on-accent: #fffbfe;
+  --on-miss: #5c2954;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --fast: 0ms;
+    --slow: 0ms;
+  }
+}

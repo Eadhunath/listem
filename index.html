@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content" />
+    <title>listem · name the states</title>
+    <meta name="description" content="A minimalist typing game: name every state of India or the USA against the clock." />
+    <meta name="theme-color" content="#323437" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <script>
+      // Theme before first paint. Colours must match --bg in src/tokens.css.
+      try {
+        var t = (JSON.parse(localStorage.getItem('listem:v1') || '{}') || {}).theme || localStorage.getItem('listem:theme');
+        if (t !== 'light' && t !== 'dark') t = matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark';
+        document.documentElement.dataset.theme = t;
+        document.querySelector('meta[name="theme-color"]').content = t === 'light' ? '#fffbfe' : '#323437';
+      } catch (e) {}
+    </script>
+    <!-- Linked here, not imported from main.ts, so they block first paint in dev as well as in the build. -->
+    <link rel="stylesheet" href="/src/tokens.css" />
+    <link rel="stylesheet" href="/src/style.css" />
+    <script type="module" src="/src/main.ts"></script>
+  </head>
+  <body data-state="idle">
+    <div class="app">
+      <header class="top fade">
+        <h1 class="mark">
+          <!-- The mark: same strokes as scripts/build-icons.mjs, coloured from the tokens. -->
+          <svg viewBox="5 5 23 22" aria-hidden="true">
+            <path class="l" d="M9 6.75L8 9.25M9 14.75L8 17.25M9 22.75L8 25.25M14.5 24H25" />
+            <path d="M14.5 8H25M14.5 16H21" />
+          </svg>
+          list <span>’</span>em
+        </h1>
+        <!-- Shows the current theme: moon in dark, sun in light (style.css picks one). -->
+        <button id="theme" class="ctl" type="button">
+          <svg class="moon" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M20.5 13.5A8.5 8.5 0 1 1 10.5 3.5a6.5 6.5 0 0 0 10 10z" />
+          </svg>
+          <svg class="sun" viewBox="0 0 24 24" aria-hidden="true">
+            <circle cx="12" cy="12" r="4" />
+            <path d="M12 2.5v2.5M12 19v2.5M2.5 12H5M19 12h2.5M5.3 5.3l1.8 1.8M16.9 16.9l1.8 1.8M5.3 18.7l1.8-1.8M16.9 7.1l1.8-1.8" />
+          </svg>
+        </button>
+      </header>
+
+      <noscript><p class="nojs">listem is a typing game and needs JavaScript to run.</p></noscript>
+
+      <nav class="settings fade" aria-label="settings">
+        <div id="places" role="group" aria-label="map"><!--places--></div>
+        <div role="group" aria-label="difficulty">
+          <button class="ctl" type="button" data-k="mode" data-v="easy">easy</button>
+          <button class="ctl" type="button" data-k="mode" data-v="medium">medium</button>
+          <button class="ctl" type="button" data-k="mode" data-v="hard">hard</button>
+        </div>
+        <div id="scope" role="group" aria-label="regions">
+          <button class="ctl" type="button" data-k="scope" data-v="states">states</button>
+          <button class="ctl" type="button" data-k="scope" data-v="all">+territories</button>
+        </div>
+        <div>
+          <button id="labels" class="ctl" type="button" aria-pressed="false">labels</button>
+        </div>
+      </nav>
+
+      <main class="play">
+        <div class="status">
+          <span id="timer" class="timer">0:00</span>
+          <span id="count" class="count"></span>
+          <span id="peek" class="peek"></span>
+          <button id="restart" class="ctl" type="button">restart</button>
+          <button id="giveup" class="ctl" type="button">give up</button>
+        </div>
+        <div id="stage" class="stage"></div>
+        <div class="entry">
+          <input
+            id="input"
+            type="text"
+            aria-label="state name"
+            autocomplete="off"
+            autocorrect="off"
+            autocapitalize="off"
+            spellcheck="false"
+            enterkeyhint="done"
+            autofocus
+          />
+          <span id="enter" class="enter" aria-hidden="true">↵ enter</span>
+        </div>
+        <section id="results" aria-label="results" hidden></section>
+      </main>
+
+      <footer class="foot fade">
+        <p class="hints"><kbd>tab</kbd>×3 restart · <kbd>esc</kbd> clear · <kbd>esc</kbd>×3 give up</p>
+        <!-- map credits come from the quiz registry (src/quizzes.meta.ts) -->
+        <p class="credit"><span>design inspired by <a href="https://monkeytype.com" rel="noopener">monkeytype</a></span><!--credits--></p>
+      </footer>
+    </div>
+    <p id="live" class="sr" aria-live="polite"></p>
+  </body>
+</html>
