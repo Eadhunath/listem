@@ -33,6 +33,8 @@
           </svg>
           list <span>’</span>em
         </h1>
+        <div class="top-ctls">
+        <button id="why" class="ctl" type="button" aria-haspopup="dialog">why?</button>
         <!-- Shows the current theme: moon in dark, sun in light (style.css picks one). -->
         <button id="theme" class="ctl" type="button">
           <svg class="moon" viewBox="0 0 24 24" aria-hidden="true">
@@ -43,7 +45,31 @@
             <path d="M12 2.5v2.5M12 19v2.5M2.5 12H5M19 12h2.5M5.3 5.3l1.8 1.8M16.9 16.9l1.8 1.8M5.3 18.7l1.8-1.8M16.9 7.1l1.8-1.8" />
           </svg>
         </button>
+        </div>
       </header>
+
+      <!-- The story behind listem. Native <dialog>: Esc and the backdrop close it (main.ts). -->
+      <dialog id="story" class="story" aria-labelledby="story-title">
+        <div class="story-in" tabindex="-1" autofocus>
+          <header>
+            <h2 id="story-title">why does this exist<span>?</span></h2>
+            <button id="story-close" class="ctl" type="button" aria-label="close">esc</button>
+          </header>
+          <p class="when">Thanksgiving day, 2026.</p>
+          <p>
+            YouTube recommended me
+            <a href="https://www.youtube.com/watch?v=ZFXGxlqd9B0" target="_blank" rel="noopener">this</a>. I was
+            curious to know if I could do it after 7ish years in the US (missed about 7&nbsp;:/). Tried India (missed 1&nbsp;:/
+            can you guess which one?).
+          </p>
+          <p>
+            As a <a href="https://www.youtube.com/@jetlagthegame" target="_blank" rel="noopener">Jet Lag: The Game</a>
+            fan, it could be pretty handy if I could name ALL the countries in Europe and ALL the prefectures of Japan
+            (upcoming? IDK).
+          </p>
+          <p>Anyways, I could not find a link without ads quick enough, so I made this for myself.</p>
+        </div>
+      </dialog>
 
       <noscript><p class="nojs">listem is a typing game and needs JavaScript to run.</p></noscript>
 

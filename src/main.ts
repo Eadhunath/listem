@@ -331,6 +331,7 @@ input.addEventListener('keydown', (e) => {
 });
 
 addEventListener('keydown', (e) => {
+  if (story.open) return; // the dialog handles its own keys (Esc closes it)
   const active = document.activeElement;
   if (e.key === 'Tab' && !e.shiftKey && (active === input || active === body || !active)) {
     e.preventDefault();
@@ -353,7 +354,7 @@ addEventListener('keydown', (e) => {
 // With a mouse, a click anywhere puts the caret back in the input. On touch devices focusing would
 // pop the keyboard, so there only a tap on the input itself opens it.
 document.addEventListener('click', (e) => {
-  if (!finePointer.matches) return;
+  if (!finePointer.matches || story.open) return;
   if (game?.state !== 'over' && !(e.target as Element).closest('button, a, input')) input.focus();
 });
 
@@ -363,7 +364,8 @@ document.addEventListener('pointerdown', (e) => {
   if (!finePointer.matches && (e.target as Element).closest('.ctl')) input.blur();
 });
 document.addEventListener('mousedown', (e) => {
-  if (finePointer.matches && game?.state !== 'over' && (e.target as Element).closest('.ctl')) e.preventDefault();
+  if (finePointer.matches && game?.state !== 'over' && !story.open && (e.target as Element).closest('.ctl'))
+    e.preventDefault();
 });
 
 addEventListener('mousemove', () => canHover.matches && body.classList.remove('focus'), { passive: true });
@@ -371,6 +373,17 @@ $('restart').addEventListener('click', () => restart());
 $('giveup').addEventListener('click', () => game?.giveUp());
 document.addEventListener('visibilitychange', () => document.visibilityState === 'hidden' && saveRun());
 addEventListener('pagehide', () => saveRun());
+
+// ---- the "why?" story. Opening it pauses nothing; it's a short read.
+
+const story = $<HTMLDialogElement>('story');
+$('why').addEventListener('click', () => {
+  input.blur();
+  story.showModal();
+});
+$('story-close').addEventListener('click', () => story.close());
+story.addEventListener('click', (e) => e.target === story && story.close()); // backdrop click
+story.addEventListener('close', () => finePointer.matches && game?.state !== 'over' && input.focus());
 
 // ---- theme (the initial value is set by the inline script in index.html)
 

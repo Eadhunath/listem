@@ -187,6 +187,88 @@ body.kb:not([data-state='over']) :is(.top, .settings, .foot) {
   display: block;
 }
 
+.top-ctls {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+}
+
+/* ---- the "why?" story: a quiet card over a dimmed page */
+
+.story {
+  width: min(34rem, calc(100vw - 2 * var(--sp-3)));
+  max-height: calc(100dvh - 2 * var(--sp-5));
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius);
+  background: var(--bg-raised);
+  color: var(--text);
+  font-size: var(--fs-sm);
+  line-height: 1.75;
+}
+
+.story::backdrop {
+  background: color-mix(in srgb, var(--bg) 80%, transparent);
+  backdrop-filter: blur(2px);
+}
+
+.story[open] {
+  animation: story-in var(--slow) var(--ease);
+}
+
+@keyframes story-in {
+  from {
+    opacity: 0;
+    transform: translateY(0.5rem);
+  }
+}
+
+.story-in {
+  padding: var(--sp-4) var(--sp-5) var(--sp-5);
+  outline: none; /* takes focus on open so the close button isn't ringed */
+}
+
+.story header {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  margin-bottom: var(--sp-2);
+}
+
+.story h2 {
+  margin: 0;
+  font-size: var(--fs-md);
+  font-weight: normal;
+  color: var(--sub);
+}
+
+.story h2 span {
+  color: var(--accent);
+}
+
+#story-close {
+  font-size: var(--fs-xs);
+}
+
+.story p {
+  margin: var(--sp-3) 0 0;
+}
+
+.story .when {
+  color: var(--sub);
+}
+
+.story a {
+  color: var(--accent);
+  text-underline-offset: 0.2em;
+}
+
+@media (max-width: 30rem) {
+  .story-in {
+    padding: var(--sp-3) var(--sp-4) var(--sp-4);
+  }
+}
+
 .settings {
   display: flex;
   flex-wrap: wrap;
