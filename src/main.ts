@@ -275,6 +275,12 @@ function saveRun() {
 const clearRun = () => storage.remove(RUN_KEY);
 
 function onState(state: State) {
+  // Keep the map the size it was while playing: the results view would otherwise give the stage
+  // its own height and the map would jump. Not with the phone keyboard up (the map was squeezed).
+  if (state === 'over' && body.dataset.state !== 'over' && !body.classList.contains('kb')) {
+    const h = els.stage.getBoundingClientRect().height;
+    if (h > 0) body.style.setProperty('--stage-h', h + 'px');
+  }
   body.dataset.state = state;
   if (state !== 'running') body.classList.remove('focus');
   if (state === 'over') clearRun();
@@ -331,7 +337,7 @@ input.addEventListener('keydown', (e) => {
 });
 
 addEventListener('keydown', (e) => {
-  if (story.open) return; // the dialog handles its own keys (Esc closes it)
+  if (dialogOpen()) return; // the dialog handles its own keys (Esc closes it)
   const active = document.activeElement;
   if (e.key === 'Tab' && !e.shiftKey && (active === input || active === body || !active)) {
     e.preventDefault();
@@ -365,7 +371,7 @@ addEventListener('keydown', (e) => {
 // With a mouse, a click anywhere puts the caret back in the input. On touch devices focusing would
 // pop the keyboard, so there only a tap on the input itself opens it.
 document.addEventListener('click', (e) => {
-  if (!finePointer.matches || story.open) return;
+  if (!finePointer.matches || dialogOpen()) return;
   if (game?.state !== 'over' && !(e.target as Element).closest('button, a, input')) input.focus();
 });
 
@@ -375,7 +381,7 @@ document.addEventListener('pointerdown', (e) => {
   if (!finePointer.matches && (e.target as Element).closest('.ctl')) input.blur();
 });
 document.addEventListener('mousedown', (e) => {
-  if (finePointer.matches && game?.state !== 'over' && !story.open && (e.target as Element).closest('.ctl'))
+  if (finePointer.matches && game?.state !== 'over' && !dialogOpen() && (e.target as Element).closest('.ctl'))
     e.preventDefault();
 });
 
@@ -385,16 +391,19 @@ $('giveup').addEventListener('click', () => game?.giveUp());
 document.addEventListener('visibilitychange', () => document.visibilityState === 'hidden' && saveRun());
 addEventListener('pagehide', () => saveRun());
 
-// ---- the "why?" story. Opening it pauses nothing; it's a short read.
+// ---- dialogs: the "why?" story and the map credits. Opening one pauses nothing; they're short reads.
 
-const story = $<HTMLDialogElement>('story');
-$('why').addEventListener('click', () => {
-  input.blur();
-  story.showModal();
-});
-$('story-close').addEventListener('click', () => story.close());
-story.addEventListener('click', (e) => e.target === story && story.close()); // backdrop click
-story.addEventListener('close', () => finePointer.matches && game?.state !== 'over' && input.focus());
+const dialogs = [$<HTMLDialogElement>('story'), $<HTMLDialogElement>('credits')];
+const dialogOpen = () => dialogs.some((d) => d.open);
+for (const [open, d] of [[$('why'), dialogs[0]], [$('credits-open'), dialogs[1]]] as const) {
+  open.addEventListener('click', () => {
+    input.blur();
+    d.showModal();
+  });
+  d.querySelector('header .ctl')!.addEventListener('click', () => d.close());
+  d.addEventListener('click', (e) => e.target === d && d.close()); // backdrop click
+  d.addEventListener('close', () => finePointer.matches && game?.state !== 'over' && input.focus());
+}
 
 // ---- theme (the initial value is set by the inline script in index.html)
 

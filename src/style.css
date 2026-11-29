@@ -178,6 +178,18 @@ body.kb:not([data-state='over']) :is(.top, .settings, .foot) {
   stroke-linejoin: round;
 }
 
+/* GitHub mark: a filled glyph, drawn a touch smaller so it weighs the same as the stroked moon/sun. */
+#repo {
+  display: flex;
+  padding: var(--sp-2);
+}
+
+#repo svg {
+  width: 1.125rem;
+  height: 1.125rem;
+  fill: currentColor;
+}
+
 #theme .sun,
 [data-theme='light'] #theme .moon {
   display: none;
@@ -246,7 +258,8 @@ body.kb:not([data-state='over']) :is(.top, .settings, .foot) {
   color: var(--accent);
 }
 
-#story-close {
+#story-close,
+#credits-close {
   font-size: var(--fs-xs);
 }
 
@@ -351,9 +364,10 @@ body:not([data-state='running']) #giveup {
   min-height: 0;
 }
 
+/* --stage-h: the stage's height during the run, measured in main.ts as the run ends. */
 [data-state='over'] .stage {
   flex: none;
-  height: min(74svh, 56rem);
+  height: var(--stage-h, min(74svh, 56rem));
 }
 
 [data-state='over'] .stage.hard {
@@ -647,9 +661,26 @@ body:not([data-state='running']) #giveup {
   color: var(--text);
 }
 
-/* Credits break only between entries (at the " · " separators), never inside one. */
-.credit span {
-  white-space: nowrap;
+/* The "credits" button reads as a link, like monkeytype's beside it. */
+.link {
+  font: inherit;
+  color: inherit;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.link:hover {
+  color: var(--text);
+}
+
+.credits {
+  margin: var(--sp-3) 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.credits a {
+  color: inherit;
 }
 
 /* Keycaps: a raised chip with a heavier bottom edge, so tab / esc read as keys, not words. */

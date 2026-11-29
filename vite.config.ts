@@ -71,7 +71,7 @@ function pages(): Plugin {
       .map(([p, name]) => `<button class="ctl" type="button" data-k="place" data-v="${attr(p)}">${text(name)}</button>`)
       .join('');
     const credits = [...new Set(QUIZZES.flatMap((q) => (q.credit ? [q.credit] : [])))]
-      .map((c) => ` · <span>${c}</span>`)
+      .map((c) => `<li>${c}</li>`)
       .join('');
     const why = story(readFileSync('STORY.md', 'utf8'));
     return html
