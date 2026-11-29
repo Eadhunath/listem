@@ -4,7 +4,7 @@ import type { Mode, RunResult, Scope } from './types';
 
 export const RUN_KEY = 'listem:run:v1';
 /** Older saved runs are dropped. */
-export const RUN_TTL_MS = 12 * 60 * 60 * 1000;
+export const RUN_TTL_MS = 10 * 60 * 1000;
 
 export interface SavedRun {
   quizId: string;

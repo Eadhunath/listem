@@ -350,13 +350,20 @@ addEventListener('keydown', (e) => {
   }
 });
 
+// With a mouse, a click anywhere puts the caret back in the input. On touch devices focusing would
+// pop the keyboard, so there only a tap on the input itself opens it.
 document.addEventListener('click', (e) => {
+  if (!finePointer.matches) return;
   if (game?.state !== 'over' && !(e.target as Element).closest('button, a, input')) input.focus();
 });
 
-// Text controls never steal focus from the input, so a tap on restart keeps the phone keyboard up.
+// With a mouse, text controls never steal focus from the input. On touch devices a tap on a control
+// puts the keyboard away instead (iOS would otherwise keep it up, since buttons don't take focus).
+document.addEventListener('pointerdown', (e) => {
+  if (!finePointer.matches && (e.target as Element).closest('.ctl')) input.blur();
+});
 document.addEventListener('mousedown', (e) => {
-  if (game?.state !== 'over' && (e.target as Element).closest('.ctl')) e.preventDefault();
+  if (finePointer.matches && game?.state !== 'over' && (e.target as Element).closest('.ctl')) e.preventDefault();
 });
 
 addEventListener('mousemove', () => canHover.matches && body.classList.remove('focus'), { passive: true });
