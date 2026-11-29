@@ -5,3 +5,5 @@ scripts/raw
 # Local-only notes: build history and design docs stay off the remote
 .build_log/
 docs/
+CLAUDE.md
+.claude/

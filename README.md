@@ -21,15 +21,6 @@ everything or give up.
 | Esc ×3 | Give up |
 | Tab | Restart |
 
-## Run locally
-
-Requires Node 20 or newer.
-
-```sh
-npm install
-npm run dev
-```
-
 ## Map data
 
 | Map | Source | Licence |
@@ -38,6 +29,11 @@ npm run dev
 | USA | US Census, via [us-atlas](https://github.com/topojson/us-atlas) | Public domain |
 
 The India map follows the Survey of India depiction of boundaries.
+
+## Trying out Matt Pocock's skills
+
+I'm trying out [Matt Pocock's skills](https://github.com/mattpocock/skills) for Claude Code
+(the `mattpocock-skills` plugin) on this repo. Seems like a simple place to test it out
 
 ## Credits
 
