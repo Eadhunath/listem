@@ -27,8 +27,8 @@ export interface QuizMeta {
 
 export const SITE = {
   name: 'listem',
-  title: 'listem · name the states',
-  description: 'A minimalist typing game: name every state of India or the USA against the clock.',
+  title: 'listem · name them all',
+  description: 'A minimalist typing game: name every state, county, prefecture or country on the map against the clock.',
 };
 
 export const QUIZZES: readonly QuizMeta[] = [
@@ -49,6 +49,30 @@ export const QUIZZES: readonly QuizMeta[] = [
     noun: 'state',
     nounAll: 'state or territory',
     credit: 'usa map: us census',
+  },
+  {
+    place: 'ireland',
+    list: 'counties',
+    title: 'listem · name the counties of ireland',
+    description: 'A minimalist typing game: name all 26 counties of Ireland against the clock.',
+    noun: 'county',
+    credit: 'ireland map: <a href="https://data-osi.opendata.arcgis.com/" rel="noopener">tailte éireann</a>, cc by 4.0',
+  },
+  {
+    place: 'japan',
+    list: 'prefectures',
+    title: 'listem · name the prefectures of japan',
+    description: 'A minimalist typing game: name all 47 prefectures of Japan against the clock.',
+    noun: 'prefecture',
+    credit: 'japan map: <a href="https://www.naturalearthdata.com/" rel="noopener">natural earth</a>',
+  },
+  {
+    place: 'europe',
+    list: 'countries',
+    title: 'listem · name the countries of europe',
+    description: 'A minimalist typing game: name all 46 countries of Europe against the clock.',
+    noun: 'country',
+    credit: 'europe map: <a href="https://www.naturalearthdata.com/" rel="noopener">natural earth</a>',
   },
 ];
 

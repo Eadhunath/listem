@@ -378,6 +378,29 @@ body:not([data-state='running']) #giveup {
   pointer-events: none;
 }
 
+/* Land outside the quiz (Quiz.context): hatched, never interactive, name always shown. */
+.ctx {
+  fill: url(#ctx-hatch);
+  pointer-events: none;
+}
+
+.ctx-line {
+  stroke: var(--faint);
+  stroke-width: 2;
+}
+
+.ctx-lbl {
+  font-family: var(--font);
+  text-anchor: middle;
+  dominant-baseline: central;
+  fill: var(--sub);
+  stroke: var(--bg);
+  stroke-width: 0.28em;
+  stroke-linejoin: round;
+  paint-order: stroke;
+  pointer-events: none;
+}
+
 .r {
   fill: var(--faint);
   stroke: var(--bg);

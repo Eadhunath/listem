@@ -83,6 +83,11 @@ function createMap(
   // Labels are laid out at build time; CSS alone decides when each one shows.
   root.innerHTML =
     `<svg class="map ${mode}" viewBox="${quiz.viewBox}" font-size="${quiz.labelSize}" preserveAspectRatio="xMidYMid meet" aria-hidden="true">` +
+    (quiz.context?.length
+      ? '<defs><pattern id="ctx-hatch" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">' +
+        '<line class="ctx-line" x1="0" y1="0" x2="0" y2="6"/></pattern></defs>' +
+        quiz.context.map((c) => `<path class="ctx" d="${c.d}"/>`).join('')
+      : '') +
     (mode === 'medium' ? `<path class="outline" d="${quiz.outline}"/>` : '') +
     each((r) => `<path class="r${active.has(r.id) ? '' : ' off'}" data-id="${r.id}" d="${r.d}"/>`) +
     each(({ id, label: { leader: l } }) =>
@@ -100,6 +105,9 @@ function createMap(
         .join('') +
       '</text>',
     ) +
+    (quiz.context ?? [])
+      .map((c) => (c.label ? `<text class="ctx-lbl" x="${c.label[0]}" y="${c.label[1]}">${esc(c.name)}</text>` : ''))
+      .join('') +
     '</svg>';
 
   const svg = root.firstElementChild as SVGSVGElement;

@@ -2,8 +2,9 @@
 
 # listem
 
-"List 'em": a minimalist typing game. Pick a place, and name every state before you run out
-of memory. India and the USA to start.
+"List 'em": a minimalist typing game. Pick a place, and name everything on the map before you
+run out of memory: states of India and the USA, counties of Ireland, prefectures of Japan,
+countries of Europe.
 
 - Three modes: easy (outlined map), medium (silhouette only), hard (no map).
 - Answers are accepted as you type, with typo tolerance on Enter.
@@ -27,8 +28,12 @@ everything or give up.
 |---|---|---|
 | India | [DataMeet community maps](https://github.com/datameet/maps) | CC BY 4.0 |
 | USA | US Census, via [us-atlas](https://github.com/topojson/us-atlas) | Public domain |
+| Ireland | [Tailte Éireann](https://data-osi.opendata.arcgis.com/) county boundaries | CC BY 4.0 |
+| Japan | [Natural Earth](https://www.naturalearthdata.com/) admin-1 | Public domain |
+| Europe | [Natural Earth](https://www.naturalearthdata.com/) admin-0, via [world-atlas](https://github.com/topojson/world-atlas) | Public domain |
 
-The India map follows the Survey of India depiction of boundaries.
+The India map follows the Survey of India depiction of boundaries. The Europe map shows
+internationally recognised borders (Crimea as part of Ukraine; Cyprus whole) and Kosovo as its own country.
 
 ## Trying out Matt Pocock's skills
 

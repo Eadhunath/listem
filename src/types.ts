@@ -59,6 +59,19 @@ export interface Quiz {
   /** Country silhouette (union of all regions, no internal borders) for medium mode. */
   outline: string;
   regions: Region[];
+  /**
+   * Land in the frame that is deliberately not part of the quiz (Turkey on the Europe map), drawn
+   * hatched with its name always shown, so nobody wonders whether it counts. Never an answer.
+   */
+  context?: ContextLand[];
+}
+
+export interface ContextLand {
+  name: string;
+  /** SVG path data, same coordinate space as the regions. */
+  d: string;
+  /** Centre of the one-line name, viewBox units. Absent when the land is too small to name. */
+  label?: [number, number];
 }
 
 export interface Matcher {
