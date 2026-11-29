@@ -280,7 +280,7 @@ const quiz: Quiz = {
   id: 'ireland/counties',
   place: 'ireland',
   list: 'counties',
-  title: 'ireland',
+  title: 'Ireland',
   viewBox: ${q(viewBox)},
   labelSize: ${LABEL_SIZE},
   outline: ${q(outline)},

@@ -180,7 +180,7 @@ function button(k: string, v: string, label = v) {
 
 // The place buttons are written into the page at build time (vite.config.ts); this covers a
 // shell served without that step.
-if (!placesGroup.querySelector('[data-k]')) placesGroup.append(...places().map((p) => button('place', p)));
+if (!placesGroup.querySelector('[data-k]')) placesGroup.append(...places().map((p) => button('place', p, listsOf(p)[0].name)));
 
 /** List picker: only in the DOM when the selected place has more than one list. */
 function renderLists() {

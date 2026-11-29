@@ -348,7 +348,7 @@ const quiz: Quiz = {
   id: 'japan/prefectures',
   place: 'japan',
   list: 'prefectures',
-  title: 'japan',
+  title: 'Japan',
   viewBox: ${q(viewBox)},
   labelSize: ${LABEL_SIZE},
   outline: ${q(outline)},

@@ -348,7 +348,7 @@ const quiz: Quiz = {
   id: 'india/states',
   place: 'india',
   list: 'states',
-  title: 'india',
+  title: 'India',
   viewBox: ${q(viewBox)},
   labelSize: ${LABEL_SIZE},
   outline: ${q(outline)},

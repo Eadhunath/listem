@@ -240,7 +240,7 @@ const quiz: Quiz = {
   id: 'usa/states',
   place: 'usa',
   list: 'states',
-  title: 'usa',
+  title: 'USA',
   viewBox: ${q(viewBox)},
   labelSize: ${LABEL_SIZE},
   outline: ${q(outline)},

@@ -9,7 +9,7 @@
 //
 //   public/favicon.svg           browser tab
 //   public/apple-touch-icon.png  iOS home screen (180px, full bleed: iOS rounds the corners)
-//   public/logo.svg              mark and name on a tile, for the README and link previews
+//   public/logo.svg              mark and name on a tile, for the README (link previews: build-og.mjs)
 
 import { writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';

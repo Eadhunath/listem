@@ -1,8 +1,9 @@
 // Static pre-rendering without a server: every quiz route gets its own index.html (title,
 // description, Open Graph, a modulepreload for its map chunk), all built from the one app shell.
-// Set VITE_SITE_URL (e.g. https://example.com) at build time to add canonical/og:url + sitemap.xml.
+// Set VITE_SITE_URL (e.g. https://example.com) at build time to add canonical/og:url, og:image + sitemap.xml.
 // For a sub-path host (GitHub Pages project site) build with `--base=/listem/`.
-import { readFileSync } from 'node:fs';
+import { createHash } from 'node:crypto';
+import { existsSync, readFileSync } from 'node:fs';
 import { readFile, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { defineConfig, type Plugin } from 'vite';
@@ -36,6 +37,29 @@ const story = (md: string) =>
     })
     .join('\n          ');
 
+/**
+ * Content-Security-Policy for the built pages (not dev: Vite's dev client injects inline code).
+ * GitHub Pages can't set response headers, so it goes in a <meta>; that form ignores
+ * frame-ancestors and report-uri. The one inline script (theme before first paint) is allowed by
+ * its hash, computed from the built HTML so editing it never breaks the page. Inline style
+ * attributes stay blocked; `el.style.x = …` from scripts is unaffected.
+ */
+const csp = (html: string) => {
+  const hashes = [...html.matchAll(/<script>([\s\S]*?)<\/script>/g)].map(
+    // Browsers normalise CRLF/CR to LF before hashing, so a Windows checkout must too.
+    (m) => `'sha256-${createHash('sha256').update(m[1].replace(/\r\n?/g, '\n')).digest('base64')}'`,
+  );
+  return [
+    "default-src 'self'",
+    `script-src 'self' ${hashes.join(' ')}`.trim(),
+    "style-src 'self'",
+    "img-src 'self' data:",
+    "object-src 'none'",
+    "base-uri 'self'",
+    "form-action 'none'",
+  ].join('; ');
+};
+
 function pages(): Plugin {
   let base = '/';
   let site = '';
@@ -43,8 +67,8 @@ function pages(): Plugin {
 
   /** Fills the registry-driven parts of the shell (dev and build). */
   const shell = (html: string) => {
-    const places = [...new Set(QUIZZES.map((q) => q.place))]
-      .map((p) => `<button class="ctl" type="button" data-k="place" data-v="${attr(p)}">${text(p)}</button>`)
+    const places = [...new Map(QUIZZES.map((q) => [q.place, q.name]))]
+      .map(([p, name]) => `<button class="ctl" type="button" data-k="place" data-v="${attr(p)}">${text(name)}</button>`)
       .join('');
     const credits = [...new Set(QUIZZES.flatMap((q) => (q.credit ? [q.credit] : [])))]
       .map((c) => ` · <span>${c}</span>`)
@@ -56,9 +80,14 @@ function pages(): Plugin {
       .replace(/<!--story:[^>]*-->/, why);
   };
 
-  /** One route's <head>: title, description, Open Graph, canonical, map-chunk preload. */
-  const head = (html: string, page: Page, path: string, preload?: string) => {
+  /**
+   * One route's <head>: title, description, Open Graph, canonical, map-chunk preload.  is
+   * the quiz's link-preview card in public/og/ (made by `npm run og`); previewers need an absolute
+   * URL, so it is only added when VITE_SITE_URL is set.
+   */
+  const head = (html: string, page: Page, path: string, preload: string, image: string) => {
     const url = site && site + base + path;
+    const img = site && site + base + image;
     const tags = [
       `<meta property="og:type" content="website" />`,
       `<meta property="og:site_name" content="${attr(SITE.name)}" />`,
@@ -66,6 +95,11 @@ function pages(): Plugin {
       `<meta property="og:description" content="${attr(page.description)}" />`,
       url && `<meta property="og:url" content="${attr(url)}" />`,
       url && `<link rel="canonical" href="${attr(url)}" />`,
+      img && `<meta property="og:image" content="${attr(img)}" />`,
+      img && `<meta property="og:image:width" content="1200" />`,
+      img && `<meta property="og:image:height" content="630" />`,
+      img && `<meta property="og:image:alt" content="${attr(page.title)}" />`,
+      img && `<meta name="twitter:card" content="summary_large_image" />`,
       preload && `<link rel="modulepreload" crossorigin href="${attr(base + preload)}" />`,
     ].filter(Boolean);
     return html
@@ -96,7 +130,12 @@ function pages(): Plugin {
     generateBundle(_, bundle) {
       const index = bundle['index.html'];
       if (index?.type !== 'asset') this.error('index.html missing from the bundle');
-      const shellHtml = String(index.source);
+      const built = String(index.source);
+      const shellHtml = built.replace(
+        '<meta charset="utf-8" />',
+        `$&\n    <meta http-equiv="Content-Security-Policy" content="${attr(csp(built))}" />`,
+      );
+      if (shellHtml === built) this.error('CSP not added: <meta charset="utf-8" /> not found');
       const chunkOf = (q: (typeof QUIZZES)[number]) => {
         const file = '/' + dataFile(q);
         const chunk = Object.values(bundle).find(
@@ -105,15 +144,20 @@ function pages(): Plugin {
         if (!chunk) this.error(`no chunk for ${file}`);
         return chunk.fileName;
       };
+      const imageOf = (q: (typeof QUIZZES)[number]) => {
+        const file = `og/${q.place}-${q.list}.png`;
+        if (!existsSync(`public/${file}`)) this.error(`public/${file} missing: run npm run og`);
+        return file;
+      };
 
       // `/` usually shows the default quiz (first visit), so it preloads that map.
       const fallback = QUIZZES.find((q) => quizId(q) === DEFAULT_QUIZ) ?? QUIZZES[0];
-      index.source = head(shellHtml, SITE, '', chunkOf(fallback));
+      index.source = head(shellHtml, SITE, '', chunkOf(fallback), imageOf(fallback));
       for (const q of QUIZZES) {
         this.emitFile({
           type: 'asset',
           fileName: `${quizId(q)}/index.html`,
-          source: head(shellHtml, q, quizId(q), chunkOf(q)),
+          source: head(shellHtml, q, quizId(q), chunkOf(q), imageOf(q)),
         });
       }
 
@@ -129,12 +173,20 @@ function pages(): Plugin {
         });
       }
     },
-    // public/404.html is copied verbatim; point its root-absolute links at the base.
+    // public/ files are copied verbatim; fix up the ones that depend on the host.
     async writeBundle() {
-      if (base === '/') return;
-      const file = join(outDir, '404.html');
-      const html = await readFile(file, 'utf8');
-      await writeFile(file, html.replace(/(href|src)="\//g, `$1="${base}`));
+      // robots.txt: point crawlers at the sitemap (needs an absolute URL, so only with a site).
+      if (site) {
+        const robots = join(outDir, 'robots.txt');
+        const txt = (await readFile(robots, 'utf8')).trimEnd();
+        await writeFile(robots, `${txt}\n\nSitemap: ${site + base}sitemap.xml\n`);
+      }
+      // 404.html: point its root-absolute links at the base.
+      if (base !== '/') {
+        const file = join(outDir, '404.html');
+        const html = await readFile(file, 'utf8');
+        await writeFile(file, html.replace(/(href|src)="\//g, `$1="${base}`));
+      }
     },
   };
 }

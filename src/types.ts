@@ -50,7 +50,7 @@ export interface Quiz {
   place: string;
   /** URL segment and lowercase display name of what is being listed, e.g. "states". */
   list: string;
-  /** Lowercase display title, e.g. "india". */
+  /** Display name of the place, proper case, e.g. "India", "USA". */
   title: string;
   /** e.g. "0 0 1000 1100". */
   viewBox: string;

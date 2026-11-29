@@ -56,3 +56,8 @@ I'm trying out [Matt Pocock's skills](https://github.com/mattpocock/skills) for 
 
 Design inspired by [monkeytype](https://monkeytype.com). The dark palette is its "serika
 dark" and the light palette its "lilac mist".
+
+## Licence
+
+The code is under the [MIT License](LICENSE). The map data keeps its own licences (see
+[Map data](#map-data)).

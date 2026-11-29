@@ -6,8 +6,10 @@
 // footer credits, the sitemap and the alias tests all follow from this list.
 
 export interface QuizMeta {
-  /** URL segment and lowercase display name of the place, e.g. "india". */
+  /** URL segment of the place, e.g. "india". */
   place: string;
+  /** Display name of the place, proper case (place names keep their capitals), e.g. "USA". */
+  name: string;
   /** URL segment and lowercase display name of the list, e.g. "states". */
   list: string;
   /** Page <title>. */
@@ -21,7 +23,7 @@ export interface QuizMeta {
    * states / +territories toggle; quizzes without it always use every region.
    */
   nounAll?: string;
-  /** Map attribution for the footer, lowercase HTML. Always shown; identical credits appear once. */
+  /** Map attribution for the footer, HTML. Names keep their capitals. Always shown; identical credits appear once. */
   credit?: string;
 }
 
@@ -34,45 +36,50 @@ export const SITE = {
 export const QUIZZES: readonly QuizMeta[] = [
   {
     place: 'india',
+    name: 'India',
     list: 'states',
-    title: 'listem · name the states of india',
+    title: 'listem · name the states of India',
     description: 'A minimalist typing game: name all 28 states and 8 union territories of India against the clock.',
     noun: 'state',
     nounAll: 'state or territory',
-    credit: 'india map: <a href="https://github.com/datameet/maps" rel="noopener">datameet</a>, cc by 4.0',
+    credit: 'India map: <a href="https://github.com/datameet/maps" rel="noopener">DataMeet</a>, CC BY 4.0',
   },
   {
     place: 'usa',
+    name: 'USA',
     list: 'states',
-    title: 'listem · name the states of the usa',
+    title: 'listem · name the states of the USA',
     description: 'A minimalist typing game: name all 50 US states, plus DC, against the clock.',
     noun: 'state',
     nounAll: 'state or territory',
-    credit: 'usa map: us census',
+    credit: 'USA map: US Census',
   },
   {
     place: 'ireland',
+    name: 'Ireland',
     list: 'counties',
-    title: 'listem · name the counties of ireland',
+    title: 'listem · name the counties of Ireland',
     description: 'A minimalist typing game: name all 26 counties of Ireland against the clock.',
     noun: 'county',
-    credit: 'ireland map: <a href="https://data-osi.opendata.arcgis.com/" rel="noopener">tailte éireann</a>, cc by 4.0',
+    credit: 'Ireland map: <a href="https://data-osi.opendata.arcgis.com/" rel="noopener">Tailte Éireann</a>, CC BY 4.0',
   },
   {
     place: 'japan',
+    name: 'Japan',
     list: 'prefectures',
-    title: 'listem · name the prefectures of japan',
+    title: 'listem · name the prefectures of Japan',
     description: 'A minimalist typing game: name all 47 prefectures of Japan against the clock.',
     noun: 'prefecture',
-    credit: 'japan map: <a href="https://www.naturalearthdata.com/" rel="noopener">natural earth</a>',
+    credit: 'Japan map: <a href="https://www.naturalearthdata.com/" rel="noopener">Natural Earth</a>',
   },
   {
     place: 'europe',
+    name: 'Europe',
     list: 'countries',
-    title: 'listem · name the countries of europe',
+    title: 'listem · name the countries of Europe',
     description: 'A minimalist typing game: name all 46 countries of Europe against the clock.',
     noun: 'country',
-    credit: 'europe map: <a href="https://www.naturalearthdata.com/" rel="noopener">natural earth</a>',
+    credit: 'Europe map: <a href="https://www.naturalearthdata.com/" rel="noopener">Natural Earth</a>',
   },
 ];
 

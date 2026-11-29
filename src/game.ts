@@ -186,7 +186,7 @@ export function createGame(
     el.results.hidden = false;
     const run: RunResult = {
       quizId: quiz.id,
-      quizTitle: `${quiz.place} ${quiz.list}`,
+      quizTitle: `${quiz.title} ${quiz.list}`,
       mode,
       scope,
       total: regions.length,

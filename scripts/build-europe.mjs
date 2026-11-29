@@ -408,7 +408,7 @@ const quiz: Quiz = {
   id: 'europe/countries',
   place: 'europe',
   list: 'countries',
-  title: 'europe',
+  title: 'Europe',
   viewBox: ${q(viewBox)},
   labelSize: ${LABEL_SIZE},
   outline: ${q(outline)},

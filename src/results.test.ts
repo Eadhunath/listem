@@ -15,7 +15,7 @@ import type { RunResult } from './types';
 
 const run: RunResult = {
   quizId: 'india/states',
-  quizTitle: 'india states',
+  quizTitle: 'India states',
   mode: 'hard',
   scope: 'all',
   total: 4,
@@ -52,7 +52,7 @@ describe('formatting', () => {
   });
   it('builds share text', () => {
     expect(shareText(run, 'https://x.dev/india/states#hard/all')).toBe(
-      'listem · india states · hard · 3/4 · 1:42\nhttps://x.dev/india/states#hard/all',
+      'listem · India states · hard · 3/4 · 1:42\nhttps://x.dev/india/states#hard/all',
     );
   });
   it('builds an explicit share url', () => {
