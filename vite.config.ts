@@ -2,6 +2,7 @@
 // description, Open Graph, a modulepreload for its map chunk), all built from the one app shell.
 // Set VITE_SITE_URL (e.g. https://example.com) at build time to add canonical/og:url + sitemap.xml.
 // For a sub-path host (GitHub Pages project site) build with `--base=/listem/`.
+import { readFileSync } from 'node:fs';
 import { readFile, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { defineConfig, type Plugin } from 'vite';
@@ -14,6 +15,26 @@ interface Page {
 
 const attr = (s: string) => s.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
 const text = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;');
+
+/**
+ * STORY.md -> the "why?" dialog's paragraphs. The owner writes that file by hand; this only
+ * formats it: blank lines split paragraphs, [text](url) is a link (new tab), a paragraph wrapped in
+ * _underscores_ is the date line. HTML entities such as &nbsp; pass through; other HTML is escaped.
+ */
+const story = (md: string) =>
+  md
+    .trim()
+    .split(/\r?\n\s*\r?\n/)
+    .map((para) => {
+      const p = para.replace(/\s*\r?\n\s*/g, ' ').trim();
+      const when = /^_(.*)_$/.exec(p);
+      const html = (when ? when[1] : p)
+        .replace(/&(?![a-z]+;|#\d+;)/gi, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/\[([^\]]+)\]\(([^)\s]+)\)/g, (_, t, u) => `<a href="${attr(u)}" target="_blank" rel="noopener">${t}</a>`);
+      return when ? `<p class="when">${html}</p>` : `<p>${html}</p>`;
+    })
+    .join('\n          ');
 
 function pages(): Plugin {
   let base = '/';
@@ -28,7 +49,11 @@ function pages(): Plugin {
     const credits = [...new Set(QUIZZES.flatMap((q) => (q.credit ? [q.credit] : [])))]
       .map((c) => ` · <span>${c}</span>`)
       .join('');
-    return html.replace('<!--places-->', places).replace('<!--credits-->', credits);
+    const why = story(readFileSync('STORY.md', 'utf8'));
+    return html
+      .replace('<!--places-->', places)
+      .replace('<!--credits-->', credits)
+      .replace(/<!--story:[^>]*-->/, why);
   };
 
   /** One route's <head>: title, description, Open Graph, canonical, map-chunk preload. */
@@ -52,6 +77,13 @@ function pages(): Plugin {
   return {
     name: 'listem-pages',
     enforce: 'post',
+    // Editing STORY.md reloads the dev page.
+    handleHotUpdate({ file, server }) {
+      if (file.replace(/\\/g, '/').endsWith('/STORY.md')) {
+        server.ws.send({ type: 'full-reload' });
+        return [];
+      }
+    },
     configResolved(config) {
       base = config.base;
       outDir = config.build.outDir;
