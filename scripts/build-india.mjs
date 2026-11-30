@@ -53,10 +53,17 @@ const MIN_RING_KM2_SMALL = { lakshadweep: 0.4, 'andaman-and-nicobar-islands': 3,
 const MARKER_KM2 = 5000;
 
 // ---- map labels (scripts/lib/labels.mjs) --------------------------------------------------------
-const EXTRA_RIGHT = 0; // extra viewBox width on the right for call-outs
-const LABEL_SIZE = 15; // font-size, viewBox units
+// Extra viewBox width for call-outs. India is height-bound on laptops, so this sea costs nothing there.
+const EXTRA_LEFT = 60;
+const EXTRA_RIGHT = 50;
+const LABEL_SIZE = 20; // font-size, viewBox units
 const LABEL_OVERRIDES = {
-  kerala: { side: 'left' },
+  // Small or thin states stay call-outs: spilling them over their neighbours reads badly (owner, 11-29).
+  kerala: { side: 'left', callout: true },
+  nagaland: { callout: true },
+  manipur: { callout: true },
+  tripura: { callout: true, at: [850, 552] },
+  mizoram: { callout: true },
   'andaman-and-nicobar-islands': { lines: ['Andaman and', 'Nicobar', 'Islands'] },
   'dadra-and-nagar-haveli-and-daman-and-diu': { lines: ['Dadra and', 'Nagar Haveli and', 'Daman and Diu'] },
 };
@@ -199,9 +206,9 @@ for (const r of regionsRaw) for (const poly of r.polys) for (const [x, y] of rin
 }
 const k = (WIDTH - 2 * MARGIN) / (x1 - x0);
 const HEIGHT = Math.ceil((y1 - y0) * k + 2 * MARGIN);
-const VIEW_W = WIDTH + EXTRA_RIGHT;
+const VIEW_W = WIDTH + EXTRA_LEFT + EXTRA_RIGHT;
 const P = 10 ** DECIMALS;
-const tx = ([x, y]) => [Math.round((MARGIN + (x - x0) * k) * P), Math.round((MARGIN + (y1 - y) * k) * P)]; // ints ×P
+const tx = ([x, y]) => [Math.round((MARGIN + EXTRA_LEFT + (x - x0) * k) * P), Math.round((MARGIN + (y1 - y) * k) * P)]; // ints ×P
 
 const num = (v) => {
   let s = (v / P).toFixed(DECIMALS).replace(/\.?0+$/, '');

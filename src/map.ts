@@ -90,8 +90,9 @@ function createMap(
       : '') +
     (mode === 'medium' ? `<path class="outline" d="${quiz.outline}"/>` : '') +
     each((r) => `<path class="r${active.has(r.id) ? '' : ' off'}" data-id="${r.id}" d="${r.d}"/>`) +
+    // Regions outside the run's scope (territories in states mode) get no label or leader.
     each(({ id, label: { leader: l } }) =>
-      l ? `<line class="ldr" data-id="${id}" x1="${l[0]}" y1="${l[1]}" x2="${l[2]}" y2="${l[3]}"/>` : '',
+      l && active.has(id) ? `<line class="ldr" data-id="${id}" x1="${l[0]}" y1="${l[1]}" x2="${l[2]}" y2="${l[3]}"/>` : '',
     ) +
     each((r) =>
       r.marker && active.has(r.id)
@@ -99,6 +100,7 @@ function createMap(
         : '',
     ) +
     each(({ id, label: { x, y, lines, leader } }) =>
+      !active.has(id) ? '' :
       `<text class="lbl${leader ? ' out' : ''}" data-id="${id}" x="${x}" y="${y}">` +
       lines
         .map((s, i) => `<tspan x="${x}" dy="${i ? 1.15 : -0.575 * (lines.length - 1)}em">${esc(s)}</tspan>`)

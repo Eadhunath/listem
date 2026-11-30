@@ -59,17 +59,49 @@ const NANSEI_LAT = 29;
 const INSET = { left: 30000, top: 30000 };
 
 // ---- map labels (scripts/lib/labels.mjs) --------------------------------------------------------
-const EXTRA_RIGHT = 0; // extra viewBox width on the right for call-outs
-const LABEL_SIZE = 15; // font-size, viewBox units
+// Extra viewBox width (sea) for call-outs. Japan is very height-bound on laptops, so this costs
+// nothing there.
+const EXTRA_LEFT = 40;
+const EXTRA_RIGHT = 0;
+const LABEL_SIZE = 20; // font-size, viewBox units
+/** A point given in map units (as if EXTRA_LEFT were 0), in viewBox units. */
+const m = (x, y) => [x + EXTRA_LEFT, y];
 const LABEL_OVERRIDES = {
-  kagawa: { callout: true, anchor: [331, 846], at: [330, 930] },
-  ehime: { nudge: [-6, -4] },
-  kyoto: { nudge: [6, 0] },
-  kochi: { overflow: [2.5, 0.5] },
-  tokushima: { overflow: [2.5, 0.5] },
-  wakayama: { side: 'below' },
-  osaka: { anchor: [424, 834], side: 'below' },
-  kumamoto: { side: 'left' },
+  // Small or thin prefectures stay call-outs: spilling them over their neighbours reads badly.
+  // Call-outs stay near their old (size 15) spots; Kumamoto and Kagoshima use the EXTRA_LEFT sea.
+  fukui: { callout: true, side: 'left', maxDist: 80 },
+  ishikawa: { callout: true, side: 'left', maxDist: 80 },
+  fukuoka: { callout: true, side: 'above', maxDist: 90 },
+  nagasaki: { callout: true, side: 'left', maxDist: 90 },
+  kumamoto: { callout: true, side: 'left', maxDist: 150 },
+  kagoshima: { callout: true, side: 'left', maxDist: 120 },
+  miyazaki: { callout: true, side: 'right', maxDist: 90 },
+  kagawa: { callout: true, at: m(335, 962) },
+  osaka: { callout: true, anchor: m(424, 834), at: m(422, 925) },
+  tokushima: { callout: true, anchor: m(372, 868), at: m(440, 960), attach: 'left' },
+  wakayama: { callout: true, side: 'below', maxDist: 90 },
+  shimane: { callout: true, side: 'above', maxDist: 60 },
+  tottori: { callout: true, side: 'above', maxDist: 60 },
+  shizuoka: { callout: true, at: m(580, 850) },
+  yamanashi: { callout: true, at: m(690, 850) },
+  kanagawa: { callout: true, maxDist: 70 },
+  ibaraki: { callout: true, at: m(795, 688) },
+  yamagata: { callout: true, side: 'left', maxDist: 70 },
+  okinawa: { callout: true, side: 'right', maxDist: 50 },
+  // Crowded inland labels (Kanto, Kinki, Chugoku), nudged so each sits mostly on its own
+  // prefecture instead of straddling a border. Tuned for LABEL_SIZE=20, EXTRA_LEFT=40.
+  tokyo: { nudge: [-9, 1] },
+  saitama: { nudge: [1, 5] },
+  gunma: { nudge: [-1, 8] },
+  tochigi: { nudge: [13, 7] },
+  niigata: { nudge: [5, -1] },
+  fukushima: { nudge: [4, 0] },
+  okayama: { nudge: [6, -6] },
+  yamaguchi: { nudge: [0, 6] },
+  kyoto: { nudge: [2, 5] },
+  shiga: { overflow: [2, 0.5], nudge: [-1, 7] },
+  nara: { nudge: [-6, 5] },
+  mie: { nudge: [11, 10] },
 };
 const LABEL_COLUMNS = [];
 // Lambert conformal conic centred on Japan.
@@ -224,9 +256,9 @@ const bboxOf = (polysList) => {
 const { x0, x1, y0, y1 } = bboxOf(regionsRaw.map((r) => r.polys));
 const k = (WIDTH - 2 * MARGIN) / (x1 - x0);
 const HEIGHT = Math.ceil((y1 - y0) * k + 2 * MARGIN);
-const VIEW_W = WIDTH + EXTRA_RIGHT;
+const VIEW_W = WIDTH + EXTRA_LEFT + EXTRA_RIGHT;
 const P = 10 ** DECIMALS;
-const tx = ([x, y]) => [Math.round((MARGIN + (x - x0) * k) * P), Math.round((MARGIN + (y1 - y) * k) * P)]; // ints ×P
+const tx = ([x, y]) => [Math.round((MARGIN + EXTRA_LEFT + (x - x0) * k) * P), Math.round((MARGIN + (y1 - y) * k) * P)]; // ints ×P
 
 const num = (v) => {
   let s = (v / P).toFixed(DECIMALS).replace(/\.?0+$/, '');

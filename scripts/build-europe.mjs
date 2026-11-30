@@ -54,21 +54,41 @@ const CRIMEA_BOX = { x0: 32.3, y0: 44.3, x1: 36.7, y1: 46.25 };
 const MARKER_AREA = 250;
 
 // ---- map labels (scripts/lib/labels.mjs) --------------------------------------------------------
-const EXTRA_RIGHT = 0; // extra viewBox width on the right for call-outs
-// font-size, viewBox units. 15 (the other maps) cannot place the Balkans (Kosovo fails, Bosnia and
-// North Macedonia get long leaders across Serbia/Bulgaria); 14 fails validation; 13 lays out cleanly.
-// The Alpine microstates and Luxembourg have no nearby sea, so their call-outs are long at any size.
-const LABEL_SIZE = 13;
+const EXTRA_RIGHT = 0; // extra viewBox width on the right for call-outs (none needed; the at: points assume 0)
+// font-size, viewBox units. Laid out at 17 with the labels.mjs defaults (70% on land, overflow 4 glyphs / 1 line; India recipe,
+// 2026-11-29): the overrides below are tuned for exactly that and will not hold at other settings.
+// Small countries that were call-outs at 13 stay call-outs; on-land names may spill a little.
+const LABEL_SIZE = 17;
 const LABEL_OVERRIDES = {
-  netherlands: { callout: true, at: [290, 480] },
-  liechtenstein: { at: [300, 445] },
-  luxembourg: { at: [140, 580] },
-  switzerland: { overflow: [4, 0.6] },
-  serbia: { nudge: [10, -4] },
-  kosovo: { nudge: [4, 0] },
-  'bosnia-and-herzegovina': { lines: ['Bosnia and', 'Herzegovina'], overflow: [2.5, 0.5] },
-  'north-macedonia': { lines: ['North', 'Macedonia'], overflow: [3, 0.6], nudge: [7, 0] },
-  portugal: { overflow: [2.5, 0.5] },
+  // North Sea stack. The gap between Britain and Jutland is too narrow for Liechtenstein below
+  // y~407, so Denmark sits above it with its leader to the tip of Jutland, clear of the
+  // Liechtenstein leader that runs south across Germany. The Alpine microstates and Luxembourg
+  // have no nearby sea, so their leaders are long at any size.
+  denmark: { callout: true, at: [283, 372], anchor: [388, 395] },
+  liechtenstein: { at: [289, 404] },
+  netherlands: { callout: true, at: [290, 442] },
+  luxembourg: { at: [132, 576] },
+  germany: { nudge: [12, 0] }, // off the Liechtenstein leader
+  france: { nudge: [-25, 0] }, // room for Switzerland
+  switzerland: { overflow: [4.5, 1] }, // squeezed by the Liechtenstein dot
+  // Western Mediterranean: Andorra keeps its spot under the dot, so San Marino goes below the Balearics.
+  andorra: { at: [256, 820] },
+  'san-marino': { at: [299, 877] },
+  // Balkans (owner, 11-30: names should sit on their own country, leaders end clearly inside it).
+  // Kosovo, North Macedonia and Albania have no room nearby at 17, so they stack over the hatched
+  // Turkey land (the layout treats it as sea) with near-horizontal leaders running west, clear of
+  // the Bulgaria and Greece names and of Turkey's own name. Montenegro keeps the Ionian spot the
+  // search finds, its leader ending at its pole: the Adriatic is too narrow for its name and
+  // Vatican City fills the Tyrrhenian, so no shorter call-out exists.
+  kosovo: { callout: true, at: [775, 752], anchor: [597, 756] },
+  'north-macedonia': { callout: true, lines: ['North', 'Macedonia'], at: [778, 788] },
+  albania: { callout: true, at: [772, 824], anchor: [595, 820] },
+  // On-land names nudged onto their own country: Bosnia west (its long line spills into the sea
+  // rather than Serbia), Serbia down onto its centre, Croatia into its Slavonian arm, Hungary onto its middle.
+  'bosnia-and-herzegovina': { lines: ['Bosnia and', 'Herzegovina'], overflow: [5, 1], nudge: [-14, 4] },
+  serbia: { nudge: [-14.7, 18.3] },
+  croatia: { nudge: [-7, 0] },
+  hungary: { nudge: [12, -8] },
 };
 const LABEL_COLUMNS = [];
 // Lambert azimuthal equal-area, ETRS89-LAEA Europe (EPSG:3035).

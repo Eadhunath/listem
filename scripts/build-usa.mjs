@@ -32,21 +32,42 @@ const MIN_RING_AREA = 4; // units^2; smaller rings (tiny islands) are dropped
 const MARKER_AREA = 300;
 
 // ---- map labels (scripts/lib/labels.mjs) --------------------------------------------
-const EXTRA_RIGHT = 40; // extra viewBox width on the right for call-outs
-const LABEL_SIZE = 15; // font-size, viewBox units
+// The overrides below are tuned for size 17, EXTRA_RIGHT 105 and the labels.mjs defaults.
+// Call-outs (New England, Michigan, Mississippi) are pinned near their size-15 spots; the nudges
+// shuffle the crowded south-east labels apart and pull overflowing names back off the sea.
+const EXTRA_RIGHT = 105; // extra viewBox width on the right for call-outs
+const LABEL_SIZE = 17; // font-size, viewBox units
 const LABEL_OVERRIDES = {
-  vermont: { callout: true, at: [866, 93] },
-  'new-hampshire': { callout: true, lines: ['New', 'Hampshire'], at: [884, 58] },
-  'north-carolina': { overflow: [2.5, 0.5] },
-  'rhode-island': { callout: true, lines: ['Rhode', 'Island'] },
-  massachusetts: { attach: 'top' },
-  connecticut: { anchor: [909.5, 181] },
+  vermont: { callout: true, at: [845, 92] },
+  'new-hampshire': { callout: true, lines: ['New', 'Hampshire'], at: [872, 51] },
+  massachusetts: { callout: true, at: [1031.5, 140] },
+  'rhode-island': { callout: true, at: [1034, 170] },
+  connecticut: { callout: true, anchor: [909.5, 181], at: [1027, 199] },
   maryland: { anchor: [890, 263] },
   'district-of-columbia': { lines: ['District of', 'Columbia'] },
-  'west-virginia': { overflow: [2.5, 0.5] },
+  michigan: { callout: true, at: [798, 130] },
+  mississippi: { callout: true, anchor: [670, 462], at: [725, 520] },
+  'north-carolina': { lines: ['North Carolina'], nudge: [-8, 1] },
+  ohio: { nudge: [0, -6] },
+  kentucky: { nudge: [-4, 0] },
+  'west-virginia': { nudge: [-2, -8] },
+  virginia: { nudge: [4, -3] },
+  georgia: { nudge: [-2, 0] },
+  alabama: { nudge: [-6, 0] },
+  louisiana: { nudge: [8, 0] },
+  pennsylvania: { nudge: [-12, 0] },
+  maine: { nudge: [-6, 4] },
+  wisconsin: { nudge: [-8, 0] },
+  minnesota: { nudge: [-2, -5] },
+};
+// Label anchor points (viewBox units) replacing a region's computed pole of inaccessibility.
+// Other labels may not cover a region's pole; Virginia's computed one sits far west, which crowds
+// West Virginia's two-line name and pulls Virginia's label onto the North Carolina border.
+const POLE_OVERRIDES = {
+  virginia: [858, 292],
 };
 const LABEL_COLUMNS = [
-  { ids: ['massachusetts', 'connecticut', 'new-jersey', 'delaware', 'maryland', 'district-of-columbia'], x: 916, yMin: 211 },
+  { ids: ['new-jersey', 'delaware', 'maryland', 'district-of-columbia'], x: 930, yMin: 217 },
 ];
 
 // ---- names and aliases -------------------------------------------------------------
@@ -198,7 +219,9 @@ const regions = features
       const [cx, cy] = geoPath(projection).centroid(f);
       region.marker = [round1(cx), round1(cy)];
     }
-    return { region, area, rings: units, pole: polylabel([largestRing, ...inner]) };
+    const pole = POLE_OVERRIDES[region.id] || polylabel([largestRing, ...inner]);
+    if (!pointInRings(pole[0], pole[1], units)) throw new Error(`pole override for ${region.id} is not inside it`);
+    return { region, area, rings: units, pole };
   })
   .sort((a, b) => a.region.name.localeCompare(b.region.name));
 

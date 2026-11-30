@@ -471,11 +471,12 @@ body:not([data-state='running']) #giveup {
   display: none;
 }
 
-/* Layout is fixed at build time (0.6em glyphs, 1.15em lines): no letter-spacing or bold here.
-   Names may spill past their border, so each has a halo in its own region's fill. */
+/* Layout is fixed at build time (0.6em glyphs, 1.15em lines): no letter-spacing. Bold is safe
+   because monospace bold keeps the same advance. Names may spill past their border, so each has
+   a halo in its own region's fill. */
 .lbl {
   font-family: var(--font);
-  font-weight: normal;
+  font-weight: bold;
   text-anchor: middle;
   dominant-baseline: central;
   fill: var(--text);

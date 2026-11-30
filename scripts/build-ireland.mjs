@@ -51,7 +51,7 @@ const SIMPLIFY_INTERVAL = 500; // metres (projected) – Visvalingam interval (~
 const MIN_RING_KM2 = 4; // drop unshared rings (islands) smaller than this
 
 // ---- map labels (scripts/lib/labels.mjs) --------------------------------------------------------
-const LABEL_SIZE = 15; // font-size, viewBox units
+const LABEL_SIZE = 20; // font-size, viewBox units
 const LABEL_OVERRIDES = {};
 const LABEL_COLUMNS = [];
 // Irish Transverse Mercator (EPSG:2157).

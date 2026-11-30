@@ -9,8 +9,8 @@
 //   2. (precheck)  regions that cannot even overflow (ignoring other labels) become call-outs
 //   3. columns     hand-configured stacks of call-outs (e.g. the US north-east)
 //   4. call-outs   label in open sea / outside the country, straight leader to the region
-//   5. overflow    centre inside the region, text may poke past the border by ~1.5 glyphs per
-//                  side horizontally / half a line vertically, but stays on land (dark text)
+//   5. overflow    centre inside the region, text may poke past the border by ~4 glyphs per
+//                  side horizontally / a line vertically, with at least 70% of the block on land
 //   6. call-outs   for anything step 5 could not place
 // Per-quiz overrides fine-tune the result (see layoutLabels).
 
@@ -225,6 +225,13 @@ function buildRaster(regs, width, height, R) {
       if (i1 <= i0 || j1 <= j0) return true;
       return sum(i0, j0, i1, j1) === (i1 - i0) * (j1 - j0);
     },
+    /** Fraction of the rectangle's cells that are land (any region). */
+    landFrac(r) {
+      const i0 = clamp(Math.floor(r.x0 * R), 0, W), i1 = clamp(Math.ceil(r.x1 * R), 0, W);
+      const j0 = clamp(Math.floor(r.y0 * R), 0, H), j1 = clamp(Math.ceil(r.y1 * R), 0, H);
+      if (i1 <= i0 || j1 <= j0) return 1;
+      return sum(i0, j0, i1, j1) / ((i1 - i0) * (j1 - j0));
+    },
     /** Fraction of the rectangle's cells not belonging to region k. */
     outsideFrac(r, k) {
       const i0 = clamp(Math.floor(r.x0 * R), 0, W), i1 = clamp(Math.ceil(r.x1 * R), 0, W);
@@ -257,7 +264,7 @@ function buildRaster(regs, width, height, R) {
  *   anchor?: number[],      leader target (default: marker, else pole)
  *   nudge?: number[],       shift the final block by [dx, dy]
  *   maxDist?: number,       call-out search radius
- *   overflow?: number[],    allowed overflow per side [glyphs, lines] (default [1.5, 0.5])
+ *   overflow?: number[],    allowed overflow per side [glyphs, lines] (default [4, 1])
  *   attach?: 'left'|'right'|'top'|'bottom', leader attachment edge
  * }>} [o.overrides]
  * @param {{ids: string[], x: number, yMin?: number, yMax?: number, gap?: number}[]} [o.columns]
@@ -265,6 +272,10 @@ function buildRaster(regs, width, height, R) {
  */
 export function layoutLabels(o) {
   const { width, height, fontSize: fs, overrides = {}, columns = [] } = o;
+  // Share of an overflowing block that must be on land (any region); 1 = all of it.
+  const LAND = o.land ?? 0.7;
+  const onLand = (r) => (LAND >= 1 ? raster.landAll(r) : raster.landFrac(r) >= LAND);
+  const OV = o.overflow || [4, 1];
   const markerR = width * 0.01;
   const PAD = 0.3 * fs; // between label blocks
   const GAP = 0.25 * fs; // between a block and its leader
@@ -433,14 +444,14 @@ export function layoutLabels(o) {
     const opts = options(reg);
     for (const lines of opts) {
       const { w, h } = blockSize(lines, fs);
-      const [og, ol] = reg.ov.overflow || [1.5, 0.5];
+      const [og, ol] = reg.ov.overflow || OV;
       const ix = Math.min(og * GLYPH * fs, w / 2), iy = Math.min(ol * LINE_H * fs, h / 2);
       const dbg = process.env.LABEL_DEBUG === reg.id ? { view: 0, inset: 0, land: 0, clear: 0, pole: 0 } : null;
       for (const [x, y, dist] of innerGrid(reg)) {
         const rect = blockRect(x, y, lines);
         if (!inView(rect)) { if (dbg) dbg.view++; continue; }
         if (!rectInRegion({ x0: rect.x0 + ix, y0: rect.y0 + iy, x1: rect.x1 - ix, y1: rect.y1 - iy }, reg)) { if (dbg) dbg.inset++; continue; }
-        if (!raster.landAll(grow(rect, -0.05 * fs, -0.2 * fs))) { if (dbg) dbg.land++; continue; }
+        if (!onLand(grow(rect, -0.05 * fs, -0.2 * fs))) { if (dbg) dbg.land++; continue; }
         if (!clearOf(rect, reg.id, ignoreOthers ? { labels: false, lines: false } : undefined)) { if (dbg) { dbg.clear++; const b = blocker(rect, reg.id); dbg[b] = (dbg[b] || 0) + 1; } continue; }
         if (coversOtherPole(rect, reg)) { if (dbg) dbg.pole++; continue; }
         const score = raster.outsideFrac(rect, reg.k) * 3 + dist / (fs * 20) + 0.25 * (lines.length - 1);
@@ -599,10 +610,10 @@ export function layoutLabels(o) {
     const f = findOverflow(reg, false);
     if (f) {
       const test = (r) => {
-        const [og, ol] = reg.ov.overflow || [1.5, 0.5];
+        const [og, ol] = reg.ov.overflow || OV;
         const ix = Math.min(og * GLYPH * fs, (r.x1 - r.x0) / 2), iy = Math.min(ol * LINE_H * fs, (r.y1 - r.y0) / 2);
         return inView(r) && rectInRegion({ x0: r.x0 + ix, y0: r.y0 + iy, x1: r.x1 - ix, y1: r.y1 - iy }, reg) &&
-          raster.landAll(grow(r, -0.05 * fs, -0.2 * fs)) && clearOf(r, reg.id) && !coversOtherPole(r, reg);
+          onLand(grow(r, -0.05 * fs, -0.2 * fs)) && clearOf(r, reg.id) && !coversOtherPole(r, reg);
       };
       const [cx, cy] = centre(f.x, f.y, f.lines, test, 0.5 * fs);
       place(reg, cx, cy, f.lines, 'overflow');
