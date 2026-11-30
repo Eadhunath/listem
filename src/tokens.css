@@ -34,16 +34,16 @@
 
 :root[data-theme='light'] {
   color-scheme: light;
-  /* Palette: monkeytype's "lilac mist" */
-  --bg: #fffbfe;
-  --bg-raised: #ecdcee;
-  --text: #5c2954;
-  --sub: #e094c2;
-  --faint: #ecdcee;
-  --accent: #b94189;
-  --miss: #ff6f69;
-  --on-accent: #fffbfe;
-  --on-miss: #5c2954;
+  /* Palette: monkeytype's "paper" (its accent is the ink colour, so named regions are ink) */
+  --bg: #eeeeee;
+  --bg-raised: #dddddd;
+  --text: #444444;
+  --sub: #b2b2b2;
+  --faint: #dddddd;
+  --accent: #444444;
+  --miss: #d70000;
+  --on-accent: #eeeeee;
+  --on-miss: #eeeeee;
 }
 
 @media (prefers-reduced-motion: reduce) {

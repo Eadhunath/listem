@@ -15,7 +15,7 @@
         var t = (JSON.parse(localStorage.getItem('listem:v1') || '{}') || {}).theme || localStorage.getItem('listem:theme');
         if (t !== 'light' && t !== 'dark') t = matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark';
         document.documentElement.dataset.theme = t;
-        document.querySelector('meta[name="theme-color"]').content = t === 'light' ? '#fffbfe' : '#323437';
+        document.querySelector('meta[name="theme-color"]').content = t === 'light' ? '#eeeeee' : '#323437';
       } catch (e) {}
     </script>
     <!-- Linked here, not imported from main.ts, so they block first paint in dev as well as in the build. -->
