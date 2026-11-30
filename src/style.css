@@ -583,18 +583,16 @@ body:not([data-state='running']) #giveup {
   border-bottom-color: var(--accent);
 }
 
-#input::placeholder {
-  color: var(--sub);
-  opacity: 1;
-}
-
-/* Transient notes ("Kerala already named") must be read: body colour, not --sub. */
-#input.note::placeholder {
-  color: var(--text);
-}
 
 #input.dupe {
   color: var(--sub);
+}
+
+/* Enter on an already-named answer: the "no match" shake in the named colour, then the field
+   clears. The colour and the note under the line carry it when motion is reduced. */
+#input.named {
+  color: var(--accent);
+  animation: shake var(--slow) var(--ease);
 }
 
 /* "No match": the underline stays red until the text changes, so the cue survives reduced motion. */
@@ -634,6 +632,28 @@ body:not([data-state='running']) #giveup {
 }
 
 .enter.on {
+  opacity: 1;
+}
+
+/* Notes ("New York already named", "esc once more to give up"): under the line, never in the
+   field, so they cannot be mistaken for typing. Overlays the gap like the Enter hint. */
+.note {
+  position: absolute;
+  top: 100%;
+  left: 0;
+  right: 0;
+  margin-top: var(--sp-1);
+  font-size: var(--fs-xs);
+  line-height: 1;
+  color: var(--sub);
+  text-align: center;
+  white-space: nowrap;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity var(--fast) var(--ease);
+}
+
+.note.on {
   opacity: 1;
 }
 

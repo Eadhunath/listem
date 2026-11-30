@@ -98,6 +98,7 @@ const els = {
   stage: $('stage'),
   input,
   enter: $('enter'),
+  note: $('note'),
   timer: $('timer'),
   count: $('count'),
   peek: $('peek'),
